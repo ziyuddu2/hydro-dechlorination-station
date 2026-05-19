@@ -1,0 +1,514 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水热脱氯法工作站 V1.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:linear-gradient(160deg,#0a0a1a 0%,#0d1b2a 30%,#1b2838 70%,#0a0a1a 100%);color:#d0d6e0;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(0,140,186,0.06) 0%,transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(0,180,120,0.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:20px 24px 40px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;margin-bottom:16px;backdrop-filter:blur(12px)}
+.topbar-l{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(0,180,216,0.25),rgba(0,220,160,0.2));display:flex;align-items:center;justify-content:center;font-size:22px}
+.topbar h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,#00b4d8,#48cae4,#90e0ef);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px}
+.topbar .v{font-size:11px;color:#506070;margin-left:4px}
+.topbar-r{display:flex;align-items:center;gap:20px}
+.clock{font-size:14px;color:#6b7d90;font-family:"Courier New",monospace}
+.tag{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:0.5px}
+.tag.off{background:rgba(108,117,125,0.15);color:#8b95a0}
+.tag.on{background:rgba(0,180,216,0.18);color:#48cae4}
+.tag.ok{background:rgba(0,200,150,0.18);color:#00c896}
+
+.chips{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:20px;font-size:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);color:#6b7d90}
+.chip b{color:#a0aec0;margin-left:3px}
+
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px;padding:12px 0}
+.step{display:flex;align-items:center;gap:10px;padding:8px 20px;border-radius:24px;font-size:14px;font-weight:600;color:#4a5568;transition:all 0.5s}
+.sdot{width:14px;height:14px;border-radius:50%;border:2px solid #3a4556;background:transparent;transition:all 0.5s;position:relative}
+.sdot::after{content:'';position:absolute;inset:-3px;border-radius:50%;opacity:0;transition:all 0.5s}
+.step.a{color:#48cae4}
+.step.a .sdot{border-color:#00b4d8;background:rgba(0,180,216,0.2);box-shadow:0 0 12px rgba(0,180,216,0.4)}
+.step.a .sdot::after{opacity:1;animation:dp 2s infinite}
+.step.d{color:#00c896}
+.step.d .sdot{border-color:#00c896;background:rgba(0,200,150,0.25)}
+.sline{width:50px;height:2px;background:#2a3545;border-radius:2px;transition:all 0.5s}
+.sline.p{background:linear-gradient(90deg,#00c896,#00b4d8)}
+@keyframes dp{0%,100%{box-shadow:0 0 0 0 rgba(0,180,216,0.4)}50%{box-shadow:0 0 0 8px rgba(0,180,216,0)}}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;transition:all 0.4s;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:all 0.4s}
+.card.a{border-color:rgba(0,180,216,0.5);box-shadow:0 4px 30px rgba(0,180,216,0.08)}
+.card.a::before{background:linear-gradient(90deg,transparent,#00b4d8,transparent)}
+.card.d{border-color:rgba(0,200,150,0.4)}
+.card.d::before{background:linear-gradient(90deg,transparent,#00c896,transparent)}
+.card-h{padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.card-n{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:rgba(0,180,216,0.12);color:#48cae4;transition:all 0.4s}
+.card.d .card-n{background:rgba(0,200,150,0.15);color:#00c896}
+.card-t{font-size:15px;font-weight:700}
+.card-s{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,0.04);color:#5a6a78;transition:all 0.4s}
+.card.a .card-s{background:rgba(0,180,216,0.12);color:#48cae4}
+.card.d .card-s{background:rgba(0,200,150,0.12);color:#00c896}
+.card-b{padding:18px 20px}
+.fld{margin-bottom:14px}
+.fld:last-child{margin-bottom:0}
+.fld label{display:block;font-size:12px;color:#6b7d90;margin-bottom:5px;font-weight:500}
+.fld label .u{color:#4a5568;font-size:11px;margin-left:4px}
+.fld input{width:100%;padding:9px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#c8d6e5;font-size:14px;outline:none;transition:all 0.3s;font-family:inherit}
+.fld input:focus{border-color:#00b4d8;box-shadow:0 0 0 3px rgba(0,180,216,0.08)}
+.fld input.ro{background:rgba(0,180,216,0.06);color:#48cae4;font-weight:700;cursor:default;border-color:rgba(0,180,216,0.15)}
+.fld input.rg{background:rgba(0,200,150,0.06);color:#00c896;font-weight:700;cursor:default;border-color:rgba(0,200,150,0.15)}
+
+.ctrl{display:flex;align-items:center;gap:20px;padding:18px 24px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:16px;margin-bottom:18px;flex-wrap:wrap}
+.tmr{display:flex;flex-direction:column;align-items:center;min-width:130px}
+.tmr-v{font-size:32px;font-weight:700;font-family:"Courier New","SF Mono",monospace;color:#00b4d8;letter-spacing:2px;transition:color 0.3s}
+.tmr-v.p{animation:tp 1s ease-in-out infinite}
+@keyframes tp{0%,100%{opacity:1}50%{opacity:0.5}}
+.tmr-l{font-size:11px;color:#506070;margin-top:2px}
+.prog{flex:1;min-width:200px}
+.prog-t{display:flex;justify-content:space-between;font-size:11px;color:#506070;margin-bottom:6px}
+.prog-b{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.prog-f{height:100%;background:linear-gradient(90deg,#00b4d8,#48cae4,#00c896);border-radius:4px;transition:width 0.4s;width:0%}
+.btns{display:flex;gap:10px}
+.btn{padding:10px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.25s;font-family:inherit;letter-spacing:0.5px}
+.btn:active{transform:scale(0.96)}
+.btn-go{background:linear-gradient(135deg,#0077b6,#00b4d8);color:#fff;box-shadow:0 4px 15px rgba(0,180,216,0.2)}
+.btn-go:hover{box-shadow:0 6px 25px rgba(0,180,216,0.35);transform:translateY(-1px)}
+.btn-go:disabled{background:#2a3545;color:#5a6a78;box-shadow:none;cursor:not-allowed;transform:none}
+.btn-rst{background:transparent;color:#6b7d90;border:1px solid rgba(255,255,255,0.1)}
+.btn-rst:hover{background:rgba(255,255,255,0.04);color:#a0aec0}
+.rcp{display:flex;align-items:center;gap:8px;margin-left:auto}
+.rcp select{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#c8d6e5;padding:7px 12px;font-size:13px;outline:none;font-family:inherit;min-width:160px}
+.rcp select:focus{border-color:#00b4d8}
+.btn-rcp{background:rgba(0,180,216,0.08);color:#48cae4;border:1px solid rgba(0,180,216,0.2);font-size:12px;padding:8px 14px}
+.btn-rcp:hover{background:rgba(0,180,216,0.15)}
+
+.log{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:18px 20px}
+.log-h{font-size:13px;color:#6b7d90;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.log-b{max-height:180px;overflow-y:auto;font-size:12px;font-family:"Courier New","SF Mono",monospace;line-height:1.8;color:#8b95a0}
+.log-b::-webkit-scrollbar{width:4px}
+.log-b::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}
+.ln{padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.ln .ts{color:#455560}
+.ln.i{color:#48cae4}.ln.w{color:#eaa028}.ln.d{color:#00c896}.ln.e{color:#e0556a}
+
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);padding:12px 28px;border-radius:10px;font-size:13px;font-weight:600;z-index:1000;animation:ti 0.3s ease-out,to 0.3s 2.7s ease-in forwards;pointer-events:none}
+.toast-ok{background:rgba(0,200,150,0.15);color:#00c896;border:1px solid rgba(0,200,150,0.3)}
+.toast-w{background:rgba(234,160,40,0.15);color:#eaa028;border:1px solid rgba(234,160,40,0.3)}
+@keyframes ti{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes to{from{opacity:1}to{opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <div class="topbar-l">
+    <div class="logo">⚗️</div>
+    <div><h1>水热脱氯法工作站<span class="v">V1.0</span></h1></div>
+  </div>
+  <div class="topbar-r">
+    <span class="tag off" id="tag">⚪ 待机</span>
+    <span class="clock" id="clock">--</span>
+  </div>
+</div>
+
+<div class="chips">
+  <span class="chip">批次 <b id="bn">B20260519-001</b></span>
+  <span class="chip">总投料 <b id="sf">105.00 kg</b></span>
+  <span class="chip">目标温度 <b id="st">200°C</b></span>
+  <span class="chip">预计总时间 <b id="sT">225 min</b></span>
+  <span class="chip">预计能耗 <b id="se">100.00 kW·h</b></span>
+</div>
+
+<div class="stepper" id="stepper">
+  <span class="step a" data-step="1"><span class="sdot"></span>投料</span>
+  <span class="sline"></span>
+  <span class="step" data-step="2"><span class="sdot"></span>加热反应</span>
+  <span class="sline"></span>
+  <span class="step" data-step="3"><span class="sdot"></span>排料</span>
+</div>
+
+<div class="grid">
+
+<div class="card a" id="card1">
+  <div class="card-h">
+    <span class="card-n">1</span>
+    <span class="card-t">投料</span>
+    <span class="card-s">当前阶段</span>
+  </div>
+  <div class="card-b">
+    <div class="fld">
+      <label>投料量 <span class="u">(kg)</span></label>
+      <input type="number" id="f1" value="100" min="0" max="10000" step="0.1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>投水量 <span class="u">(L)</span></label>
+      <input type="number" id="f2" value="500" min="0" max="50000" step="0.1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>投药量 <span class="u">(kg)</span></label>
+      <input type="number" id="f3" value="5" min="0" max="1000" step="0.01" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>合计投料量 <span class="u">(自动)</span></label>
+      <input type="text" class="ro" id="fT" value="105.00" readonly>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="card2">
+  <div class="card-h">
+    <span class="card-n">2</span>
+    <span class="card-t">加热反应</span>
+    <span class="card-s">等待中</span>
+  </div>
+  <div class="card-b">
+    <div class="fld">
+      <label>加热功率 <span class="u">(kW)</span></label>
+      <input type="number" id="h1" value="50" min="0" max="500" step="0.1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>加热温度 <span class="u">(°C)</span></label>
+      <input type="number" id="h2" value="200" min="0" max="500" step="1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>加热时间 <span class="u">(min)</span></label>
+      <input type="number" id="h3" value="120" min="1" max="1440" step="1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>压力值 <span class="u">(MPa)</span></label>
+      <input type="number" id="h4" value="2.0" min="0" max="50" step="0.01" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>保温时间 <span class="u">(min)</span></label>
+      <input type="number" id="h5" value="60" min="0" max="1440" step="1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>搅拌速度 <span class="u">(rpm)</span></label>
+      <input type="number" id="h6" value="300" min="0" max="2000" step="10" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>预计能耗 <span class="u">(kW·h)</span></label>
+      <input type="text" class="rg" id="hE" value="100.00" readonly>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="card3">
+  <div class="card-h">
+    <span class="card-n">3</span>
+    <span class="card-t">排料</span>
+    <span class="card-s">等待中</span>
+  </div>
+  <div class="card-b">
+    <div class="fld">
+      <label>排料时间 <span class="u">(min)</span></label>
+      <input type="number" id="d1" value="30" min="1" max="480" step="1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>加水时间 <span class="u">(min)</span></label>
+      <input type="number" id="d2" value="15" min="0" max="240" step="1" oninput="rc()">
+    </div>
+    <div class="fld">
+      <label>预计总时间 <span class="u">(min)</span></label>
+      <input type="text" class="rg" id="dT" value="225" readonly>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="ctrl">
+  <div class="tmr">
+    <div class="tmr-v" id="tv">00:00:00</div>
+    <div class="tmr-l" id="tl">待机</div>
+  </div>
+  <div class="prog">
+    <div class="prog-t">
+      <span id="pp">0%</span>
+      <span id="ps">阶段: 投料</span>
+    </div>
+    <div class="prog-b"><div class="prog-f" id="pf"></div></div>
+  </div>
+  <div class="btns">
+    <button class="btn btn-go" id="btnGo" onclick="toggle()">▶ 开始运行</button>
+    <button class="btn btn-rst" onclick="reset()">↺ 重置</button>
+  </div>
+  <div class="rcp">
+    <select id="rs" onchange="lr(this.value)">
+      <option value="">-- 配方列表 --</option>
+    </select>
+    <button class="btn btn-rcp" onclick="sv()">💾 保存配方</button>
+  </div>
+</div>
+
+<div class="log">
+  <div class="log-h">📋 运行日志</div>
+  <div class="log-b" id="logB"></div>
+</div>
+
+</div>
+<script>
+var S='idle',C=1,T=0,SS=0,SM=0,IV=null;
+var BN=parseInt(localStorage.getItem('hdc_bn')||'0')+1;
+var R=JSON.parse(localStorage.getItem('hdc_rc')||'[]');
+
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('bn').textContent='B'+dtag()+'-'+String(BN).padStart(3,'0');
+  localStorage.setItem('hdc_bn',BN);
+  ck();setInterval(ck,1000);
+  rrl();rc();
+  al('系统就绪，等待操作','i');
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'){e.preventDefault();
+      if(S==='idle')toggle();
+      else if(S!=='done'&&S!=='paused')toggle();
+    }
+    if(e.code==='KeyR'&&e.ctrlKey){e.preventDefault();reset();}
+  });
+  setTimeout(function(){al('工作站就绪','i');},400);
+});
+
+function ck(){
+  var d=new Date();
+  document.getElementById('clock').textContent=
+    d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+
+    z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
+}
+
+function rc(){
+  var a=v('f1'),c=v('f3');
+  document.getElementById('fT').value=(a+c).toFixed(2);
+  document.getElementById('sf').textContent=(a+c).toFixed(2)+' kg';
+  var p=v('h1'),t=v('h3');
+  document.getElementById('hE').value=((p*t)/60).toFixed(2);
+  document.getElementById('se').textContent=((p*t)/60).toFixed(2)+' kW·h';
+  var t2=v('h3'),ho=v('h5'),dt=v('d1'),wt=v('d2');
+  var tm=t2+ho+dt+wt;
+  document.getElementById('dT').value=String(tm);
+  document.getElementById('sT').textContent=tm+' min';
+  document.getElementById('st').textContent=(document.getElementById('h2').value||200)+'°C';
+}
+
+function toggle(){
+  if(S==='done')return;
+  if(S==='paused'){resume();return;}
+  if(S==='idle'){start();return;}
+  pause();
+}
+
+function start(){
+  S='feeding';C=1;T=0;SS=0;SM=0;
+  si();
+  sc(1,'a');ss(1,'a');
+  document.getElementById('tl').textContent='投料中';
+  document.getElementById('tv').classList.add('p');
+  stg('on','🔵 运行中');
+  document.getElementById('btnGo').textContent='⏸ 暂停';
+  al('▶ 工艺启动 — 投料阶段','i');
+}
+
+function pause(){
+  S='paused';stp();
+  document.getElementById('tl').textContent='已暂停';
+  document.getElementById('tv').classList.remove('p');
+  document.getElementById('btnGo').textContent='▶ 继续';
+  stg('off','🟡 已暂停');
+  al('⏸ 工艺暂停','w');
+}
+
+function resume(){
+  S=C===1?'feeding':C===2?'heating':'discharging';
+  si();
+  document.getElementById('tl').textContent=
+    C===1?'投料中':C===2?'加热反应中':'排料中';
+  document.getElementById('tv').classList.add('p');
+  stg('on','🔵 运行中');
+  document.getElementById('btnGo').textContent='⏸ 暂停';
+  al('▶ 工艺继续','i');
+}
+
+function reset(){
+  if(!confirm('确定重置？所有运行进度将丢失。'))return;
+  stp();
+  S='idle';C=1;T=0;SS=0;SM=0;
+  document.getElementById('tv').textContent='00:00:00';
+  document.getElementById('tv').classList.remove('p');
+  document.getElementById('tl').textContent='待机';
+  document.getElementById('pf').style.width='0%';
+  document.getElementById('pp').textContent='0%';
+  document.getElementById('ps').textContent='阶段: 投料';
+  document.getElementById('btnGo').textContent='▶ 开始运行';
+  document.getElementById('btnGo').disabled=false;
+  stg('off','⚪ 待机');
+  rac();
+  al('↺ 工艺已重置','w');
+}
+
+function si(){stp();IV=setInterval(tk,1000);}
+function stp(){if(IV){clearInterval(IV);IV=null;}}
+
+function tk(){
+  T++;SS++;
+  if(C===1){
+    if(SS>=3)ad(2);
+  }else if(C===2){
+    SM=(v('h3')||120)*60+(v('h5')||60)*60;
+    if(SS>=SM)ad(3);
+  }else if(C===3){
+    SM=(v('d1')||30)*60+(v('d2')||15)*60;
+    if(SS>=SM)fin();
+  }
+  up();
+}
+
+function ad(n){
+  sc(C,'d');ss(C,'d');
+  C=n;SS=0;SM=0;
+  if(n===2){
+    S='heating';
+    sc(2,'a');ss(2,'a');
+    document.getElementById('tl').textContent='加热反应中';
+    al('✅ 投料完成 → 进入【加热反应】','d');
+  }else if(n===3){
+    S='discharging';
+    sc(3,'a');ss(3,'a');
+    document.getElementById('tl').textContent='排料中';
+    al('✅ 加热完成 → 进入【排料】','d');
+  }
+}
+
+function fin(){
+  stp();S='done';
+  sc(3,'d');ss(3,'d');
+  document.getElementById('tv').classList.remove('p');
+  document.getElementById('tl').textContent='已完成';
+  document.getElementById('pf').style.width='100%';
+  document.getElementById('pp').textContent='100%';
+  document.getElementById('btnGo').textContent='✅ 已完成';
+  document.getElementById('btnGo').disabled=true;
+  stg('ok','🟢 已完成');
+  al('🎉 水热脱氯工艺全部完成！','d');
+  toast('工艺完成！','ok');
+}
+
+function up(){
+  var h=Math.floor(T/3600);
+  var m=Math.floor((T%3600)/60);
+  var s=T%60;
+  document.getElementById('tv').textContent=z(h)+':'+z(m)+':'+z(s);
+  if((C===2||C===3)&&SM>0){
+    var p=Math.min(99,Math.round(SS/SM*100));
+    document.getElementById('pf').style.width=p+'%';
+    document.getElementById('pp').textContent=p+'%';
+  }else if(S==='idle'){
+    document.getElementById('pf').style.width='0%';
+    document.getElementById('pp').textContent='0%';
+  }
+  var lb={1:'阶段: 投料',2:'阶段: 加热反应',3:'阶段: 排料'};
+  document.getElementById('ps').textContent=lb[C]||'';
+}
+
+function sc(n,cl){
+  var c=document.getElementById('card'+n);
+  c.classList.remove('a','d');
+  if(cl)c.classList.add(cl);
+  var b=c.querySelector('.card-s');
+  if(cl==='a')b.textContent='当前阶段';
+  else if(cl==='d')b.textContent='已完成';
+  else b.textContent='等待中';
+}
+
+function ss(n,cl){
+  var st=document.querySelectorAll('#stepper .step');
+  for(var i=0;i<st.length;i++){
+    st[i].classList.remove('a','d');
+    if(i+1===n&&cl)st[i].classList.add(cl);
+    else if(i+1<n)st[i].classList.add('d');
+  }
+  var sl=document.querySelectorAll('#stepper .sline');
+  for(var j=0;j<sl.length;j++){
+    if(j+1<n)sl[j].classList.add('p');
+    else sl[j].classList.remove('p');
+  }
+}
+
+function rac(){
+  for(var i=1;i<=3;i++)sc(i,(i===1?'a':null));
+  ss(1,'a');
+}
+
+function stg(cl,tx){
+  var t=document.getElementById('tag');
+  t.className='tag '+cl;t.textContent=tx;
+}
+
+function sv(){
+  var nm=prompt('请输入配方名称:');
+  if(!nm||!nm.trim())return;
+  R.push({
+    n:nm.trim(),d:dstr(),
+    f1:gv('f1'),f2:gv('f2'),f3:gv('f3'),
+    h1:gv('h1'),h2:gv('h2'),h3:gv('h3'),
+    h4:gv('h4'),h5:gv('h5'),h6:gv('h6'),
+    d1:gv('d1'),d2:gv('d2')
+  });
+  localStorage.setItem('hdc_rc',JSON.stringify(R));
+  rrl();
+  al('💾 配方 "'+nm.trim()+'" 已保存','d');
+  toast('配方已保存','ok');
+}
+
+function lr(i){
+  if(i==='')return;
+  var r=R[parseInt(i)];
+  sv2('f1',r.f1);sv2('f2',r.f2);sv2('f3',r.f3);
+  sv2('h1',r.h1);sv2('h2',r.h2);sv2('h3',r.h3);
+  sv2('h4',r.h4);sv2('h5',r.h5);sv2('h6',r.h6);
+  sv2('d1',r.d1);sv2('d2',r.d2);
+  rc();
+  al('📂 加载配方 "'+r.n+'"','i');
+  toast('配方已加载','ok');
+}
+
+function rrl(){
+  var s=document.getElementById('rs');
+  s.innerHTML='<option value="">-- 配方列表 ('+R.length+'个) --</option>';
+  for(var i=0;i<R.length;i++){
+    s.innerHTML+='<option value="'+i+'">'+R[i].n+' ('+R[i].d+')</option>';
+  }
+}
+
+function al(msg,ty){
+  var d=new Date();
+  var ts=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
+  var a=document.getElementById('logB');
+  var dv=document.createElement('div');
+  dv.className='ln'+(ty?' '+ty:'');
+  dv.innerHTML='<span class="ts">['+ts+']</span> '+msg;
+  a.insertBefore(dv,a.firstChild);
+}
+
+function toast(msg,ty){
+  var t=document.createElement('div');
+  t.className='toast toast-'+(ty||'ok');
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove();},3000);
+}
+
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function gv(id){return document.getElementById(id).value;}
+function sv2(id,vl){document.getElementById(id).value=vl;}
+function z(n){return n<10?'0'+n:''+n;}
+function dtag(){var d=new Date();return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate());}
+function dstr(){var d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+</script>
+</body>
+</html>
